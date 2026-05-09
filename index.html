@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>索尼A7R6新品预告 · 小红书评论分析</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Noto Sans SC', -apple-system, sans-serif;
+    background: #0a0a0f;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 40px;
+  }
+  
+  .slide {
+    width: 1200px;
+    min-height: 780px;
+    background: linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border-radius: 32px;
+    padding: 44px 52px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    right: -200px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(79, 172, 254, 0.06) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  
+  .slide::after {
+    content: '';
+    position: absolute;
+    bottom: -150px;
+    left: -150px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(255, 36, 66, 0.05) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 8px 18px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 16px;
+  }
+  
+  .badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff2442;
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  
+  .title {
+    font-size: 36px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+  
+  .title .highlight {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .subtitle {
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    font-weight: 400;
+    margin-bottom: 28px;
+    letter-spacing: 1.5px;
+  }
+  
+  .grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 22px;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 20px 24px;
+    backdrop-filter: blur(12px);
+    transition: transform 0.2s;
+  }
+  
+  .card:hover { transform: translateY(-1px); }
+  
+  .card-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+  
+  /* Sentiment bar chart */
+  .sentiment-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  
+  .sentiment-label {
+    width: 50px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.7);
+  }
+  
+  .sentiment-bar-wrap {
+    flex: 1;
+    height: 24px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .sentiment-bar {
+    height: 100%;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    transition: width 0.8s ease;
+  }
+  
+  .bar-pos { background: linear-gradient(90deg, #43e97b, #38f9d7); color: #0a0a0f; }
+  .bar-neg { background: linear-gradient(90deg, #f093fb, #f5576c); }
+  .bar-neu { background: linear-gradient(90deg, #4facfe, #00f2fe); color: #0a0a0f; }
+  
+  .sentiment-pct {
+    margin-left: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    width: 44px;
+    text-align: right;
+  }
+  
+  .pos-text { color: #43e97b; }
+  .neg-text { color: #f5576c; }
+  .neu-text { color: #4facfe; }
+  
+  .total-badge {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  
+  .total-badge span {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+  }
+  
+  .total-badge strong {
+    font-size: 24px;
+    font-weight: 900;
+    color: #fff;
+  }
+  
+  .total-badge .num-block {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .total-badge .num-block .small {
+    font-size: 14px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.4);
+  }
+  
+  /* Keywords */
+  .keyword-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .kw-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .kw-rank {
+    width: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.25);
+    text-align: center;
+  }
+  
+  .kw-name {
+    flex: 0 0 auto;
+    font-size: 13px;
+    font-weight: 500;
+    color: #fff;
+    white-space: nowrap;
+  }
+  
+  .kw-bar-wrap {
+    flex: 1;
+    height: 18px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  
+  .kw-bar {
+    height: 100%;
+    border-radius: 9px;
+    background: linear-gradient(90deg, rgba(79, 172, 254, 0.6), rgba(0, 242, 254, 0.6));
+    transition: width 0.8s ease;
+  }
+  
+  .kw-score {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.4);
+    width: 26px;
+    text-align: right;
+  }
+  
+  /* Stats cards */
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  
+  .stat-item {
+    text-align: center;
+    padding: 10px 6px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 12px;
+  }
+  
+  .stat-num {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+  }
+  
+  .stat-num.accent { color: #4facfe; }
+  .stat-num.gold { color: #f7c948; }
+  
+  .stat-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 2px;
+  }
+  
+  /* Top comments */
+  .comment-item {
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  
+  .comment-item:last-child { border-bottom: none; }
+  
+  .comment-text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 3px;
+  }
+  
+  .comment-meta {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+  }
+  
+  .comment-meta .fire { color: #ff6b35; }
+  
+  .footnote {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .insight-box {
+    background: linear-gradient(135deg, rgba(79, 172, 254, 0.08), rgba(255, 36, 66, 0.04));
+    border: 1px solid rgba(79, 172, 254, 0.12);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-top: 12px;
+  }
+  
+  .insight-box p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.65);
+  }
+  
+  .insight-box strong {
+    color: #4facfe;
+    font-weight: 600;
+  }
+  
+  .insight-box strong.red {
+    color: #f5576c;
+  }
+  
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+  
+  .tag-red { background: rgba(245, 87, 108, 0.2); color: #f5576c; }
+  .tag-green { background: rgba(67, 233, 123, 0.2); color: #43e97b; }
+  .tag-blue { background: rgba(79, 172, 254, 0.2); color: #4facfe; }
+  .tag-yellow { background: rgba(247, 201, 72, 0.2); color: #f7c948; }
+  .tag-purple { background: rgba(147, 112, 219, 0.2); color: #9370db; }
+  
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 8px;
+  }
+  
+  .insight-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+  }
+  
+  .insight-kw {
+    flex: 0 0 100px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4facfe;
+    padding-top: 2px;
+  }
+  
+  .insight-detail {
+    flex: 1;
+    font-size: 12px;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.65);
+  }
+  
+  .insight-detail strong {
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="badge">
+    <span class="dot"></span>
+    索尼小红书评论分析 · 2026.05.08
+  </div>
+  
+  <div class="title">索尼新品蓄势待发 <span class="highlight">A7R6</span> 来了？</div>
+  <div class="subtitle">索尼小红书官号预告笔记 · 评论全貌 · 主评论 + 回复评论 合计224条</div>
+  
+  <div class="grid">
+    <!-- LEFT COLUMN -->
+    <div>
+      <!-- Total & Sentiment -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="card-label">📊 评论总览 · 情感倾向</div>
+        
+        <div style="display:flex; gap:16px; align-items:center; margin-bottom:14px;">
+          <div style="flex:1; text-align:center; padding:10px; background:rgba(255,255,255,0.03); border-radius:12px;">
+            <div style="font-size:32px; font-weight:900; color:#fff;">224</div>
+            <div style="font-size:11px; color:rgba(255,255,255,0.35);">评论总条数</div>
+          </div>
+          <div style="flex:1; text-align:center; padding:10px; background:rgba(255,255,255,0.03); border-radius:12px;">
+            <div style="display:flex; justify-content:center; gap:20px;">
+              <div><span style="font-size:18px; font-weight:700; color:#43e97b;">131</span><div style="font-size:10px; color:rgba(255,255,255,0.35);">主评论</div></div>
+              <div><span style="font-size:18px; font-weight:700; color:#9370db;">93</span><div style="font-size:10px; color:rgba(255,255,255,0.35);">回复评论</div></div>
+            </div>
+          </div>
+          <div style="flex:1; text-align:center; padding:10px; background:rgba(255,255,255,0.03); border-radius:12px;">
+            <div style="font-size:20px; font-weight:800; color:#f7c948;">276</div>
+            <div style="font-size:11px; color:rgba(255,255,255,0.35);">总获赞</div>
+          </div>
+        </div>
+        
+        <div style="font-size:12px; color:rgba(255,255,255,0.5); margin-bottom:10px;">情感分布（主评论）</div>
+        <div class="sentiment-row">
+          <div class="sentiment-label">正向</div>
+          <div class="sentiment-bar-wrap">
+            <div class="sentiment-bar bar-pos" style="width: 9%;">9.2%</div>
+          </div>
+          <div class="sentiment-pct pos-text">12</div>
+        </div>
+        <div class="sentiment-row">
+          <div class="sentiment-label">中性</div>
+          <div class="sentiment-bar-wrap">
+            <div class="sentiment-bar bar-neu" style="width: 77%;">77.1%</div>
+          </div>
+          <div class="sentiment-pct neu-text">101</div>
+        </div>
+        <div class="sentiment-row">
+          <div class="sentiment-label">负向</div>
+          <div class="sentiment-bar-wrap">
+            <div class="sentiment-bar bar-neg" style="width: 14%;">13.7%</div>
+          </div>
+          <div class="sentiment-pct neg-text">18</div>
+        </div>
+      </div>
+      
+      <!-- Key Stats -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="card-label">📈 用户关注焦点</div>
+        <div class="stat-row">
+          <div class="stat-item">
+            <div class="stat-num accent">~6,700万</div>
+            <div class="stat-label">热议像素规格</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num gold">¥2.4w-3.5w</div>
+            <div class="stat-label">用户预期价格带</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num accent">50+条</div>
+            <div class="stat-label">讨论功能/规格</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">11条</div>
+            <div class="stat-label">明确催更/期待</div>
+          </div>
+        </div>
+        <div class="insight-box">
+          <p>🎯 <strong>核心发现：</strong>用户对预告反应积极，中性评论占主体（猜测&观望）。正向期待(9.2%)略低于负向不满(13.7%)，但负向中大量是<strong>"FX3二代为什么不出"</strong>，并非针对A7R6本体。最大悬念：<strong>到底是A7R6还是黑卡8？</strong></p>
+        </div>
+      </div>
+      
+      <!-- Hot comments -->
+      <div class="card">
+        <div class="card-label">🔥 高赞评论 TOP 5</div>
+        <div class="comment-item">
+          <div class="comment-text">"黑卡8黑卡8！" <span class="tag tag-yellow">最高赞</span></div>
+          <div class="comment-meta"><span class="fire">🔥</span> 34赞 · 用户以梗式刷屏表达对黑卡8的期待</div>
+        </div>
+        <div class="comment-item">
+          <div class="comment-text">"r6，拍照模式能不能给LUT" <span class="tag tag-blue">功能诉求</span></div>
+          <div class="comment-meta"><span class="fire">🔥</span> 23赞 · 深入讨论照片LUT烧录，对比松下方案</div>
+        </div>
+        <div class="comment-item">
+          <div class="comment-text">"a7c3和140GM，其余不感兴趣" <span class="tag tag-green">目标明确</span></div>
+          <div class="comment-meta"><span class="fire">🔥</span> 15赞 · 锁定两个产品，其他无视</div>
+        </div>
+        <div class="comment-item">
+          <div class="comment-text">"这一幕太像火箭队了" <span class="tag tag-purple">视频创意</span></div>
+          <div class="comment-meta"><span class="fire">🔥</span> 15赞 · 预告红R视频被类比宝可梦火箭队</div>
+        </div>
+        <div class="comment-item">
+          <div class="comment-text">"被感动常在憋出来了" <span class="tag tag-yellow">竞品调侃</span></div>
+          <div class="comment-meta"><span class="fire">🔥</span> 9赞 · 调侃佳能同期发布R6</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- RIGHT COLUMN -->
+    <div>
+      <!-- Keywords -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="card-label">🔑 关键词排名 TOP 10（加权）</div>
+        <div class="keyword-list">
+          <div class="kw-item">
+            <span class="kw-rank">1</span>
+            <span class="kw-name">FX3二代</span>
+            <div class="kw-bar-wrap"><div class="kw-bar" style="width:100%"></div></div>
+            <span class="kw-score">22</span>
+          </div>
+          <div class="kw-item">
+            <span class="kw-rank">2</span>
+            <span class="kw-name">黑卡8/RX系列</span>
+            <div class="kw-bar-wrap"><div class="kw-bar" style="width:70%"></div></div>
+            <span class="kw-score">16</span>
+          </div>
+          <div class="kw-item">
+            <span class="kw-rank">3</span>
+            <span class="kw-name">140GM/镜头焦段</span>
+            <div class="kw-bar-wrap"><div class="kw-bar" style="width:66%"></div></div>
+            <span class="kw-score">15</span>
+          </div>
+          <div class="kw-item">
+            <span class="kw-rank">4</span>
+            <span class="kw-name">LUT/滤镜/直出</span>
+            <div class="kw-bar-wrap"><div class="kw-bar" style="width:63%"></div></div>
+            <span class="kw-score">14</span>
+          </div>
+          <div class="kw-item">
+            <span class="kw-rank">5</span>
+            <span class="kw-name">A7R6/R系列</span>
+            <div class="kw-bar-wrap"><div class="kw-bar" style="width:59%"></div></div>
+            <span class="kw-score">13</span>
+          </div>
+          <div class="kw-item">
+            <span class="kw-rank">6</span>
+            <span class="kw-name">价格(2.4w-3.5w)</span>
+            <div class="kw-bar-wrap"><div class="kw-bar" style="width:56%"></div></div>
+            <span class="kw-score">13</span>
+          </div>
+          <div class="kw-item">
+            <span class="kw-rank">7</span>
+            <span class="kw-name">像素/CMOS</span>
+            <div class="kw-bar-wrap"><div class="kw-bar" style="width:48%"></div></div>
+            <span class="kw-score">11</span>
+          </div>
+          <div class="kw-item">
+            <span class="kw-rank">8</span>
+            <span class="kw-name">对焦/连拍/防抖</span>
+            <div class="kw-bar-wrap"><div class="kw-bar" style="width:45%"></div></div>
+            <span class="kw-score">10</span>
+          </div>
+          <div class="kw-item">
+            <span class="kw-rank">9</span>
+            <span class="kw-name">竞品(佳能/尼康)</span>
+            <div class="kw-bar-wrap"><div class="kw-bar" style="width:23%"></div></div>
+            <span class="kw-score">5</span>
+          </div>
+          <div class="kw-item">
+            <span class="kw-rank">10</span>
+            <span class="kw-name">A7C3</span>
+            <div class="kw-bar-wrap"><div class="kw-bar" style="width:18%"></div></div>
+            <span class="kw-score">4</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- TOP 3 Keywords Detailed -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="card-label">🔍 关键词TOP 3 · 用户提及的核心信息</div>
+        
+        <div class="insight-row">
+          <div class="insight-kw">🥇 FX3二代</div>
+          <div class="insight-detail">
+            <strong>多处用户高频催促，情绪焦虑。</strong>主要信息：等了6年还不更新、"为什么就是不出"（同一用户刷屏5次）；关联吐槽"R系列没意思，更新FX3才对"；部分用户关注的是专业视频机定位而非R系列的静态拍摄。
+            <div style="margin-top:4px;">
+              <span class="tag tag-red">核心情绪：焦躁抱怨</span>
+              <span class="tag tag-blue">涉及产品：FX3 ≠ A7R6</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="insight-row">
+          <div class="insight-kw">🥈 黑卡8/RX</div>
+          <div class="insight-detail">
+            <strong>抽奖式呼声高但预期低。</strong>主要信息：最高赞(34)"黑卡8黑卡8！"——更像是"如果发了就赚到"的心态；有用户严肃讨论黑卡7已7年未更新、卡片机无对手但用户群体在流失（流向了手机/理光/佳能）；也有用户指出"黑卡7不买的人出8也不会买"的分歧讨论。
+            <div style="margin-top:4px;">
+              <span class="tag tag-yellow">核心情绪：期待中带玩梗</span>
+              <span class="tag tag-purple">产品线：RX100系列</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="insight-row">
+          <div class="insight-kw">🥉 140GM/镜头</div>
+          <div class="insight-detail">
+            <strong>明确的产品配对需求。</strong>主要信息："a7c3和140GM，其余不感兴趣"(15赞)——部分用户将此与机身同步关注；有用户担心100-400GM2改为内变焦牺牲便携性；亦有用户询问是否会有新长焦镜头，以及"出口袋机"的便携需求。
+            <div style="margin-top:4px;">
+              <span class="tag tag-green">核心情绪：购买意向明确</span>
+              <span class="tag tag-blue">涉及：100-400GM II</span>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- Summary insight -->
+      <div class="card">
+        <div style="display:flex; gap:8px; margin-bottom: 8px;">
+          <span class="tag tag-green">😊 正向信号</span>
+          <span class="tag tag-red">😔 负向信号</span>
+        </div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.7); line-height:1.7; margin-bottom:10px;">
+          <strong style="color:#43e97b;">正向</strong>：期待值高 · "梦中情机""钱包准备" · M5→R6升级路径明确 · 新品发布策略好评<br>
+          <strong style="color:#f5576c;">负向</strong>：R5 FL2/FL3滤镜未下放 · 价格担忧(2.7w-3.5w溢价) · FX3二代缺位不满累积<br>
+          <strong style="color:#4facfe;">中性</strong>：讨论规格(6700万像素/全堆叠/AI对焦) · 猜价格(26999交朋友) · 竞品对比调侃
+        </div>
+        <div class="insight-box">
+          <p>
+          📌 <strong>一句话总结：</strong>评论区整体氛围积极，<strong>"猜产品→议价格→提需求→催迭代"</strong>的科技新品预告生态完整。高赞"黑卡8"投票式评论(34赞)反映卡片机用户群长期等待的集体情绪，而"拍照LUT烧录"(23赞)则是个真实未被满足的痛点。<strong>FX3二代的缺席</strong>虽与A7R6无关，但积压情绪不容忽视。<strong style="color:#f7c948;">佳能同期发R6的巧合形成话题。</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="footnote">
+    索尼小红书官号 · 主评论131条 + 回复评论93条 = 合计224条 · 爬取时间 2026.05.08
+  </div>
+</div>
+</body>
+</html>
